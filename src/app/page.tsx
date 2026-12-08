@@ -1,103 +1,73 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { DateCard } from "@/components/DateCard";
+import { TimesCard } from "@/components/TimesCard";
+import { IDhikr, IPrayer, IQada, IQuran, IStats, ITasbih, IconRing } from "@/components/icons";
+import { PRAYER_META } from "@/lib/presets";
+import { dayProgress, qadaTotal, useStore } from "@/lib/store";
+import { PRAYER_KEYS } from "@/lib/types";
+import { toFa } from "@/lib/format";
+
+const ITEMS = [
+  { href: "/namaz", title: "نماز امروز", icon: IPrayer },
+  { href: "/qada", title: "نماز قضا", icon: IQada },
+  { href: "/tasbih", title: "تسبیح", icon: ITasbih },
+  { href: "/dhikr", title: "اذکار", icon: IDhikr },
+  { href: "/quran", title: "قرآن", icon: IQuran },
+  { href: "/stats", title: "آمار", icon: IStats },
+];
+
+export default function HomePage() {
+  const { state, todayKey, dayOf, patchSettings } = useStore();
+  const today = dayOf(todayKey);
+  const progress = dayProgress(today);
+  const pending = qadaTotal(state.qada);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <>
+      <header className="ornament-header flex items-center justify-between">
+        <div className="text-[15px] font-semibold">برنامه عبادات روزانه</div>
+        <span className="rounded-full bg-white/15 px-2 py-1 text-xs">نماز</span>
+      </header>
+      <DateCard />
+      <TimesCard cityId={state.settings.cityId} onCity={(id) => patchSettings({ cityId: id })} />
+      <div className="icon-grid">
+        {ITEMS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link key={item.href} href={item.href} className="icon-item">
+              <IconRing>
+                <Icon />
+              </IconRing>
+              {item.title}
+            </Link>
+          );
+        })}
+      </div>
+      <section className="mx-4 mb-4 mt-2 card p-4">
+        <div className="mb-2 flex items-center justify-between text-sm">
+          <span className="text-[#6f675b]">وضعیت امروز</span>
+          <span>{toFa(progress.done)} از ۵</span>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+        <div className="progress-bar mb-3">
+          <span style={{ width: `${(progress.done / 5) * 100}%` }} />
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {PRAYER_KEYS.map((key) => {
+            const status = today[key].status;
+            const cls = status === "ontime" ? "ok" : status === "late" ? "warn" : status === "qada" ? "bad" : "ghost";
+            return (
+              <span key={key} className={`chip ${cls}`}>
+                {PRAYER_META[key].title}
+              </span>
+            );
+          })}
+        </div>
+        <Link href="/qada" className="mt-3 block text-sm text-teal">
+          نمازهای قضا: {toFa(pending)}
+        </Link>
+      </section>
+    </>
   );
 }
